@@ -12,3 +12,6 @@ CLAUDE.md
 AGENTS.md
 GEMINI.md
 .claude/
+bin/
+obj/
+TestResults/

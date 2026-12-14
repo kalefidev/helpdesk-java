@@ -8,5 +8,7 @@ RUN dotnet publish Notificador/Notificador.csproj -c Release -o /out --no-restor
 FROM mcr.microsoft.com/dotnet/runtime:10.0
 WORKDIR /app
 COPY --from=build /out .
+# Usuário app (UID 1654) que a imagem oficial do .NET já traz.
+USER $APP_UID
 EXPOSE 9091
 ENTRYPOINT ["dotnet", "Notificador.dll"]

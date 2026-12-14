@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -57,7 +58,7 @@ class ChamadoServiceTest {
     void chamadoInexistenteLancaNaoEncontrado() {
         when(chamados.findById(9L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.buscar(9L)).isInstanceOf(NaoEncontradoException.class);
+        assertThatThrownBy(() -> service.buscar(9L, null)).isInstanceOf(NaoEncontradoException.class);
     }
 
     @Test
@@ -70,6 +71,14 @@ class ChamadoServiceTest {
         chamado.mudarStatus(Status.EM_ATENDIMENTO, criado);
         chamado.mudarStatus(Status.RESOLVIDO, criado);
         assertThat(chamado.slaVencido(depoisDoPrazo)).isFalse();
+    }
+
+    @Test
+    void solicitanteNaoVeChamadoDeOutro() {
+        when(chamados.findById(1L)).thenReturn(Optional.of(chamado()));
+
+        assertThatThrownBy(() -> service.buscar(1L, "carla")).isInstanceOf(AccessDeniedException.class);
+        assertThat(service.buscar(1L, "ana").getSolicitante()).isEqualTo("ana");
     }
 
     private static Chamado chamado() {

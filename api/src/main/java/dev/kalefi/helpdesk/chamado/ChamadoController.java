@@ -31,13 +31,14 @@ public class ChamadoController {
 
     @GetMapping
     public PagedModel<ChamadoResposta> listar(@RequestParam(required = false) Status status,
-                                              @PageableDefault(sort = "criadoEm", direction = Sort.Direction.DESC) Pageable pageable) {
-        return new PagedModel<>(service.listar(status, null, pageable).map(ChamadoResposta::de));
+                                              @PageableDefault(sort = "criadoEm", direction = Sort.Direction.DESC) Pageable pageable,
+                                              Authentication auth) {
+        return new PagedModel<>(service.listar(status, dono(auth), pageable).map(ChamadoResposta::de));
     }
 
     @GetMapping("/{id}")
-    public ChamadoResposta buscar(@PathVariable Long id) {
-        return ChamadoResposta.de(service.buscar(id));
+    public ChamadoResposta buscar(@PathVariable Long id, Authentication auth) {
+        return ChamadoResposta.de(service.buscar(id, dono(auth)));
     }
 
     @PatchMapping("/{id}/status")
@@ -48,12 +49,18 @@ public class ChamadoController {
     @PostMapping("/{id}/comentarios")
     public ResponseEntity<ComentarioResposta> comentar(@PathVariable Long id, @Valid @RequestBody NovoComentario novo,
                                                        Authentication auth) {
-        var comentario = service.comentar(id, novo.texto(), auth.getName());
+        var comentario = service.comentar(id, novo.texto(), auth.getName(), dono(auth));
         return ResponseEntity.status(201).body(ComentarioResposta.de(comentario));
     }
 
     @GetMapping("/{id}/comentarios")
-    public List<ComentarioResposta> comentarios(@PathVariable Long id) {
-        return service.comentarios(id).stream().map(ComentarioResposta::de).toList();
+    public List<ComentarioResposta> comentarios(@PathVariable Long id, Authentication auth) {
+        return service.comentarios(id, dono(auth)).stream().map(ComentarioResposta::de).toList();
+    }
+
+    /** Solicitante só enxerga os próprios chamados; técnico enxerga todos (null = sem filtro). */
+    private static String dono(Authentication auth) {
+        boolean tecnico = auth.getAuthorities().stream().anyMatch(a -> "ROLE_TECNICO".equals(a.getAuthority()));
+        return tecnico ? null : auth.getName();
     }
 }

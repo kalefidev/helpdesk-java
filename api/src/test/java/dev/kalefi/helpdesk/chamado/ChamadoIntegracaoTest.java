@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-@WithMockUser("ana")
+@WithMockUser(username = "ana", roles = "SOLICITANTE")
 class ChamadoIntegracaoTest {
 
     @Autowired
@@ -36,6 +36,7 @@ class ChamadoIntegracaoTest {
     }
 
     @Test
+    @WithMockUser(username = "bruno", roles = "TECNICO")
     void segueFluxoDeStatusERecusaTransicaoInvalida() throws Exception {
         long id = criar("MEDIA");
 
@@ -61,6 +62,7 @@ class ChamadoIntegracaoTest {
     }
 
     @Test
+    @WithMockUser(username = "bruno", roles = "TECNICO")
     void listaPaginadaComFiltroDeStatus() throws Exception {
         long id = criar("BAIXA");
         mudarStatus(id, "EM_ATENDIMENTO");

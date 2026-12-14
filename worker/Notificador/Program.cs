@@ -1,5 +1,6 @@
 using Notificador;
 using Npgsql;
+using Prometheus;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Logging.ClearProviders().AddJsonConsole();
@@ -12,4 +13,6 @@ builder.Services.AddSingleton<IRepositorioNotificacoes>(sp => sp.GetRequiredServ
 builder.Services.AddSingleton<Tratador>();
 builder.Services.AddHostedService<Consumidor>();
 
+// /metrics para o Prometheus (no Windows o HttpListener pode exigir netsh urlacl).
+using var metricas = new MetricServer(port: builder.Configuration.GetValue("Metricas:Porta", 9091)).Start();
 builder.Build().Run();

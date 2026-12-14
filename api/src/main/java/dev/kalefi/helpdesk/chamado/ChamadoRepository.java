@@ -14,4 +14,6 @@ public interface ChamadoRepository extends JpaRepository<Chamado, Long> {
               and (:solicitante is null or c.solicitante = :solicitante)
             """)
     Page<Chamado> buscar(Status status, String solicitante, Pageable pageable);
+
+    long countByStatus(Status status);
 }

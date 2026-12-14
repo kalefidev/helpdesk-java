@@ -1,8 +1,10 @@
 using System.Text.Json;
+using Prometheus;
 
 namespace Notificador;
 
-public record Evento(Guid IdEvento, string Tipo, long ChamadoId, string Titulo, string Prioridade, string Status, string Solicitante);
+public record Evento(Guid IdEvento, string Tipo, long ChamadoId, string Titulo, string Prioridade, string Status, string Solicitante,
+    DateTimeOffset? OcorridoEm = null);
 
 public enum Resultado { Processado, Duplicado, Retentar, Descartar }
 
@@ -17,7 +19,19 @@ public class Tratador(IRepositorioNotificacoes repositorio, ILogger<Tratador> lo
 {
     public const int MaxTentativas = 3;
 
+    static readonly Counter Eventos = Metrics.CreateCounter(
+        "notificador_eventos_total", "Mensagens tratadas pelo worker, por resultado", "resultado");
+    static readonly Histogram TempoNaFila = Metrics.CreateHistogram(
+        "notificador_tempo_ate_notificar_segundos", "Tempo entre o evento na API e a notificacao registrada");
+
     public async Task<Resultado> TratarAsync(ReadOnlyMemory<byte> corpo, int tentativasAnteriores, CancellationToken ct)
+    {
+        var resultado = await TratarSemMetricaAsync(corpo, tentativasAnteriores, ct);
+        Eventos.WithLabels(resultado.ToString().ToLowerInvariant()).Inc();
+        return resultado;
+    }
+
+    async Task<Resultado> TratarSemMetricaAsync(ReadOnlyMemory<byte> corpo, int tentativasAnteriores, CancellationToken ct)
     {
         Evento? evento;
         try
@@ -42,6 +56,8 @@ public class Tratador(IRepositorioNotificacoes repositorio, ILogger<Tratador> lo
                 log.LogInformation("Evento {IdEvento} repetido, ignorado", evento.IdEvento);
                 return Resultado.Duplicado;
             }
+            if (evento.OcorridoEm is { } quando)
+                TempoNaFila.Observe((DateTimeOffset.UtcNow - quando).TotalSeconds);
             log.LogInformation("E-mail simulado para {Destinatario}: chamado {ChamadoId} {Tipo} ({Status})",
                 evento.Solicitante, evento.ChamadoId, evento.Tipo, evento.Status);
             return Resultado.Processado;

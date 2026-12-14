@@ -43,7 +43,7 @@ class EventosIntegracaoTest {
         assertThat(criado.getMessageProperties().getReceivedExchange()).isEqualTo("helpdesk");
         assertThat(criado.getMessageProperties().getReceivedRoutingKey()).isEqualTo("chamado.criado");
         assertThat(new String(criado.getBody()))
-                .contains("\"idEvento\"", "\"chamadoId\":" + chamado.getId(), "\"status\":\"ABERTO\"");
+                .contains("\"idEvento\"", "\"chamadoId\":" + chamado.getId(), "\"status\":\"ABERTO\"", "\"ocorridoEm\":\"20");
         assertThat(alterado.getMessageProperties().getReceivedRoutingKey()).isEqualTo("chamado.status_alterado");
         assertThat(new String(alterado.getBody())).contains("\"status\":\"EM_ATENDIMENTO\"");
     }

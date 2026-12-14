@@ -46,12 +46,12 @@ public class ConsumidorIntegracaoTest : IAsyncLifetime
         for (var i = 0; i < 50 && (notificacoes < 1 || naDlq < 1); i++)
         {
             await Task.Delay(200);
-            await using var cmd = db.CreateCommand("SELECT count(*) FROM notificacoes");
+            await using var cmd = db.CreateCommand("SELECT count(*) FROM notificador.notificacoes");
             notificacoes = (long)(await cmd.ExecuteScalarAsync())!;
             naDlq = (await canal.QueueDeclarePassiveAsync(Consumidor.Dlq)).MessageCount;
         }
         await Task.Delay(500);
-        await using var final = db.CreateCommand("SELECT count(*) FROM notificacoes");
+        await using var final = db.CreateCommand("SELECT count(*) FROM notificador.notificacoes");
 
         Assert.Equal(1L, (long)(await final.ExecuteScalarAsync())!);
         Assert.Equal(1u, naDlq);

@@ -1,0 +1,31 @@
+<main>
+  <p><a routerLink="/chamados">← Voltar para a lista</a></p>
+  <section class="cartao">
+    <h1>Novo chamado</h1>
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <label for="titulo">Título</label>
+      <input id="titulo" formControlName="titulo" maxlength="120" aria-describedby="erro-titulo" />
+      @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+        <small id="erro-titulo" class="erro">Informe um título de até 120 caracteres.</small>
+      }
+
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" rows="6" formControlName="descricao" aria-describedby="erro-descricao"></textarea>
+      @if (form.controls.descricao.touched && form.controls.descricao.invalid) {
+        <small id="erro-descricao" class="erro">Descreva o problema (até 5000 caracteres).</small>
+      }
+
+      <label for="prioridade">Prioridade (define o SLA)</label>
+      <select id="prioridade" formControlName="prioridade">
+        @for (p of prioridades; track p[0]) {
+          <option [value]="p[0]">{{ p[1] }}</option>
+        }
+      </select>
+
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+      <div><button type="submit" [disabled]="enviando()">Abrir chamado</button></div>
+    </form>
+  </section>
+</main>

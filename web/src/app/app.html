@@ -1,0 +1,8 @@
+@if (auth.usuario(); as usuario) {
+  <header class="topo">
+    <a routerLink="/chamados" class="marca">Helpdesk</a>
+    <span class="sutil">{{ usuario }} · {{ auth.ehTecnico() ? 'técnico' : 'solicitante' }}</span>
+    <button type="button" class="secundario" (click)="auth.sair()">Sair</button>
+  </header>
+}
+<router-outlet />

@@ -1,0 +1,20 @@
+<main class="cartao login">
+  <h1>Helpdesk</h1>
+  <p class="sutil">Projeto de demonstração. Usuários: ana, carla (solicitantes) e bruno (técnico).</p>
+  <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+    <label for="login">Usuário</label>
+    <input id="login" formControlName="login" autocomplete="username" />
+    @if (form.controls.login.touched && form.controls.login.invalid) {
+      <small class="erro">Informe o usuário.</small>
+    }
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" formControlName="senha" autocomplete="current-password" />
+    @if (form.controls.senha.touched && form.controls.senha.invalid) {
+      <small class="erro">Informe a senha.</small>
+    }
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+    <button type="submit" [disabled]="enviando()">Entrar</button>
+  </form>
+</main>

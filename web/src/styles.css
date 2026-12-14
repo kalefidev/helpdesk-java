@@ -28,6 +28,7 @@ input, select, textarea, button { font: inherit; }
 input, select, textarea { padding: .55rem .65rem; border: 1px solid var(--borda); border-radius: 6px; background: #fff; width: 100%; }
 input.ng-touched.ng-invalid, textarea.ng-touched.ng-invalid, select.ng-touched.ng-invalid { border-color: var(--perigo); }
 button { padding: .55rem 1rem; border: 0; border-radius: 6px; background: var(--primaria); color: #fff; cursor: pointer; }
+.botao { display: inline-block; padding: .55rem 1rem; border-radius: 6px; background: var(--primaria); color: #fff; text-decoration: none; }
 button.secundario { background: transparent; color: var(--primaria); border: 1px solid var(--borda); }
 button:disabled { opacity: .6; cursor: not-allowed; }
 :focus-visible { outline: 3px solid #f5b700; outline-offset: 2px; }

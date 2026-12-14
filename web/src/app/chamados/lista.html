@@ -1,0 +1,50 @@
+<main>
+  <div class="barra">
+    <h1 style="margin: 0 auto 0 0">Chamados</h1>
+    <label>
+      Status
+      <select [value]="filtro()" (change)="filtrar($any($event.target).value)">
+        <option value="">Todos</option>
+        @for (s of statusOpcoes; track s[0]) {
+          <option [value]="s[0]">{{ s[1] }}</option>
+        }
+      </select>
+    </label>
+    @if (!auth.ehTecnico()) {
+      <a routerLink="/chamados/novo" class="botao">Novo chamado</a>
+    }
+  </div>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  <table aria-describedby="situacao-lista">
+    <thead>
+      <tr><th>#</th><th>Título</th><th>Prioridade</th><th>Status</th><th>SLA</th><th>Prazo</th></tr>
+    </thead>
+    <tbody>
+      @for (c of chamados(); track c.id) {
+        <tr>
+          <td data-rotulo="Nº">{{ c.id }}</td>
+          <td><a [routerLink]="['/chamados', c.id]">{{ c.titulo }}</a><br /><span class="sutil">{{ c.solicitante }}</span></td>
+          <td data-rotulo="Prioridade">{{ PRIORIDADES[c.prioridade] }}</td>
+          <td data-rotulo="Status">{{ STATUS[c.status] }}</td>
+          <td><app-sla-badge [chamado]="c" /></td>
+          <td data-rotulo="Prazo">{{ c.prazoSla | date: 'dd/MM HH:mm' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p id="situacao-lista" class="sutil" aria-live="polite">
+    @if (carregando()) { Carregando… } @else if (chamados().length === 0) { Nenhum chamado encontrado. }
+  </p>
+
+  @if (totalPaginas() > 1) {
+    <nav class="paginacao" aria-label="Paginação">
+      <button type="button" class="secundario" [disabled]="pagina() === 0" (click)="irPara(pagina() - 1)">Anterior</button>
+      <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+      <button type="button" class="secundario" [disabled]="pagina() + 1 >= totalPaginas()" (click)="irPara(pagina() + 1)">Próxima</button>
+    </nav>
+  }
+</main>

@@ -25,6 +25,8 @@ class ChamadoServiceTest {
     ChamadoRepository chamados;
     @Mock
     ComentarioRepository comentarios;
+    @Mock
+    org.springframework.context.ApplicationEventPublisher eventos;
     @InjectMocks
     ChamadoService service;
 

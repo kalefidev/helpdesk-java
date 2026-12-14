@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker }
+  template:
+    metadata:
+      labels: { app: worker }
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: worker
+          image: helpdesk-worker:local
+          env:
+            - name: ConnectionStrings__Notificacoes
+              valueFrom:
+                secretKeyRef: { name: helpdesk-secret, key: ConnectionStrings__Notificacoes }
+            - name: Rabbit__Uri
+              valueFrom:
+                secretKeyRef: { name: helpdesk-secret, key: Rabbit__Uri }
+          ports:
+            - containerPort: 9091
+          # O worker não tem endpoint de health; o /metrics do prometheus-net responde enquanto o processo vive.
+          livenessProbe:
+            httpGet: { path: /metrics, port: 9091 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: worker
+spec:
+  selector: { app: worker }
+  ports:
+    - { name: metricas, port: 9091 }

@@ -35,3 +35,15 @@ jobs:
       - run: npm ci --no-fund --no-audit
       - run: npm test -- --watch=false
       - run: npm run build
+
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test Notificador.slnx -v q

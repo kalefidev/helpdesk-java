@@ -3,6 +3,8 @@ package dev.kalefi.helpdesk.chamado;
 import dev.kalefi.helpdesk.chamado.ChamadoDtos.NovoChamado;
 import dev.kalefi.helpdesk.comentario.Comentario;
 import dev.kalefi.helpdesk.comentario.ComentarioRepository;
+import dev.kalefi.helpdesk.eventos.EventoChamado;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,14 +20,18 @@ public class ChamadoService {
 
     private final ChamadoRepository chamados;
     private final ComentarioRepository comentarios;
+    private final ApplicationEventPublisher eventos;
 
-    public ChamadoService(ChamadoRepository chamados, ComentarioRepository comentarios) {
+    public ChamadoService(ChamadoRepository chamados, ComentarioRepository comentarios, ApplicationEventPublisher eventos) {
         this.chamados = chamados;
         this.comentarios = comentarios;
+        this.eventos = eventos;
     }
 
     public Chamado criar(NovoChamado novo, String solicitante) {
-        return chamados.save(new Chamado(novo.titulo(), novo.descricao(), novo.prioridade(), solicitante, Instant.now()));
+        Chamado chamado = chamados.save(new Chamado(novo.titulo(), novo.descricao(), novo.prioridade(), solicitante, Instant.now()));
+        eventos.publishEvent(EventoChamado.de(EventoChamado.CRIADO, chamado));
+        return chamado;
     }
 
     @Transactional(readOnly = true)
@@ -46,6 +52,7 @@ public class ChamadoService {
     public Chamado mudarStatus(Long id, Status novo) {
         Chamado chamado = buscar(id, null);
         chamado.mudarStatus(novo, Instant.now());
+        eventos.publishEvent(EventoChamado.de(EventoChamado.STATUS_ALTERADO, chamado));
         return chamado;
     }
 

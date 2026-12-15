@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: helpdesk-config
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/helpdesk
+  DB_USER: helpdesk
+  RABBIT_HOST: rabbitmq
+---
+# Secret de EXEMPLO com as senhas de demonstração do compose. Em um ambiente real
+# viria de um cofre (Sealed Secrets, External Secrets), nunca do repositório.
+# JWT_SEGREDO fica de fora: com 1 réplica da API, a chave aleatória por subida basta.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: helpdesk-secret
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: helpdesk
+  DB_PASSWORD: helpdesk
+  ConnectionStrings__Notificacoes: Host=postgres;Database=helpdesk;Username=helpdesk;Password=helpdesk
+  Rabbit__Uri: amqp://guest:guest@rabbitmq:5672

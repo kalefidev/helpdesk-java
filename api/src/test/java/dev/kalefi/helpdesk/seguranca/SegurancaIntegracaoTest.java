@@ -32,6 +32,12 @@ class SegurancaIntegracaoTest {
     }
 
     @Test
+    void probesDoKubernetesSemToken() throws Exception {
+        mvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
+    }
+
+    @Test
     void tokenInvalidoDa401() throws Exception {
         mvc.perform(get("/chamados").header(HttpHeaders.AUTHORIZATION, "Bearer abc.def.ghi"))
                 .andExpect(status().isUnauthorized());

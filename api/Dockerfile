@@ -7,5 +7,7 @@ RUN mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 COPY --from=build /app/target/helpdesk-api-*.jar /app.jar
+# UID numérico (nobody) para o runAsNonRoot do Kubernetes conseguir conferir.
+USER 65534
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app.jar"]

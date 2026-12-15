@@ -33,7 +33,7 @@ services:
       RABBIT_HOST: rabbitmq
       JWT_SEGREDO: ${JWT_SEGREDO:-}
     ports:
-      - "8080:8080"
+      - "${API_PORTA:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
